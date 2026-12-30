@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Náznak</title>
+<style>
+:root{--bg:#16141b;--card:#24212c;--ink:#ece8f1;--mut:#9c95a8}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;touch-action:manipulation}
+main{max-width:720px;margin:auto;padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer}
+.big{display:block;width:100%;margin:10px 0;padding:18px;font-size:19px}
+.center{text-align:center;padding-top:18vh}
+.mut{color:var(--mut)}
+header{position:sticky;top:0;background:var(--bg);padding-bottom:8px;z-index:2}
+.row{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.row button{white-space:nowrap}
+.wrap{flex-wrap:wrap}
+.on{border-color:var(--c,#ece8f1)}
+#tray{min-height:64px}
+.grp{border-left:5px solid var(--c);padding:2px 8px;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp b{color:var(--c);font-size:22px;min-width:18px}
+.chip{font-size:28px;padding:2px 8px}
+.chip small{font-size:14px;color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.grid button{font-size:30px;padding:8px 2px}
+.grid span{display:block;font-size:12px;color:var(--mut)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center}
+footer button{flex:1;max-width:220px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const CATS={
+"Lidé":"👤 člověk|👨 muž|👩 žena|🧒 dítě|👴 stáří|👥 skupina|👑 vládce|⚔️ bojovník|🎨 umělec|🔬 vědec|👻 bytost|🐾 zvíře",
+"Místa":"🏠 dům|🏰 hrad|⛪ kostel|🏙️ město|🏡 vesnice|⛰️ hory|🌲 les|💧 voda|🛣️ cesta|🌉 most|🌍 svět|🕳️ pod zemí",
+"Věci":"🍺 pití|🍲 jídlo|📖 kniha|🎬 film|🎵 hudba|⚽ sport|🚗 vozidlo|🔧 nástroj|👕 oblečení|💰 peníze|🌱 rostlina|⚙️ stroj",
+"Vlastnosti":"🔺 velké|🔻 malé|⬆️ nahoře|⬇️ dole|🔥 horké|❄️ studené|👍 dobré|👎 špatné|⏳ staré|✨ nové|🔁 opakuje se|🚫 opak / ne",
+"Tvary":"⭕ kruh|🟦 hranaté|📐 trojúhelník|⭐ hvězda|🔮 koule|🧻 válec / trubka|🍩 díra uprostřed|🌀 spirála|〰️ vlnité|📏 dlouhé / úzké|🥞 ploché|🍦 špičaté",
+"Děje":"🏃 pohyb|🗣️ mluvení|🤝 spojení|💥 rozbití|🛠️ výroba|😂 smích|😢 smutek|❤️ láska|💀 smrt|🎉 slavnost|🌙 noc / spánek|🪄 kouzlo",
+"Barvy a čas":"🔴 červená|🔵 modrá|🟢 zelená|🟡 žlutá|⚪ bílá|⚫ černá|1️⃣ jeden|🔢 mnoho|📜 minulost|🚀 budoucnost|☀️ léto|⛄ zima"
+};
+const WORDS=["Krakonoš","Karlštejn","svíčková","Karlův most","trdelník","Jan Žižka","Sněžka","Ferda Mravenec","Krtek","zabíjačka","Pražský orloj","Josef Švejk","golem","Macocha","Jaromír Jágr","pomlázka","Mikuláš","chalupaření","D1","tramvaj","Máchovo jezero","Karel Gott","Václav Havel","Jan Amos Komenský","Rumcajs","Pat a Mat","houbaření","smažený sýr","Vltava","Říp","Praotec Čech","kontaktní čočky","kostka cukru","vodník","Bílá paní","Ještěd","pivní slavnosti","maturitní ples","Silvestr","Ježíšek","Večerníček","sokol","Baťa","Škodovka","Járа Cimrman","defenestrace","Antonín Dvořák","lázně","perník","rybník"].map(w=>w.replace("Járа","Jára"));
+const G=[["?","#4ccb6a","hlavní"],["!","#ff5d5d","vedlejší 1"],["!","#5aa7ff","vedlejší 2"],["!","#ffd24a","vedlejší 3"],["!","#e9e4f0","vedlejší 4"]];
+const icons={};Object.values(CATS).join("|").split("|").forEach(s=>{const i=s.indexOf(" ");icons[s.slice(0,i)]=s.slice(i+1)});
+let deck=[],word,offer,marks,active,cat,history,giver=1;
+const app=document.getElementById("app");
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const btn=(text,fn,cls="")=>el("button",{textContent:text,onclick:fn,className:cls});
+function draw(n){
+  if(deck.length<n){deck=WORDS.filter(w=>!(offer||[]).includes(w));for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}}
+  return deck.splice(0,n);
+}
+function screen(...kids){app.replaceChildren(el("div",{className:"center"},...kids));scrollTo(0,0)}
+function cover(){
+  screen(el("h1",{textContent:"Náznak"}),
+    el("p",{textContent:`Telefon dostane hráč ${giver}. Ten druhý se nedívá.`}),
+    btn("Ukázat zadání",()=>{offer=draw(3);pick()},"big"));
+}
+function pick(){
+  screen(el("h2",{textContent:"Vyber si jedno"}),
+    ...offer.map(w=>btn(w,()=>{word=w;marks=G.map(()=>({}));history=[];active=0;cat=Object.keys(CATS)[0];board()},"big")),
+    btn("Jiná tři",()=>{offer=draw(3);pick()}),
+    el("p",{className:"mut",textContent:"Po výběru polož telefon mezi vás."}));
+}
+function change(g,icon,d){
+  const n=(marks[g][icon]||0)+d;
+  if(n>0)marks[g][icon]=n;else delete marks[g][icon];
+}
+function board(){
+  const tray=el("div",{id:"tray"});
+  marks.forEach((m,g)=>{
+    const keys=Object.keys(m);if(!keys.length)return;
+    const row=el("div",{className:"grp"},el("b",{textContent:G[g][0]}));
+    row.style.setProperty("--c",G[g][1]);
+    keys.forEach(k=>{
+      const c=btn(k,()=>{change(g,k,-1);history=history.filter((h,i)=>i!==history.map(x=>x.join()).lastIndexOf([g,k].join()));board()},"chip");
+      c.setAttribute("aria-label","Odebrat "+icons[k]);
+      if(m[k]>1)c.append(el("small",{textContent:"×"+m[k]}));
+      row.append(c);
+    });
+    tray.append(row);
+  });
+  if(!tray.children.length)tray.append(el("p",{className:"mut",textContent:"Ťukni na ikonu. Ťuknutím na značku nahoře ji ubereš."}));
+  const groups=el("div",{className:"row"},...G.map((x,g)=>{
+    const b=btn(x[0]+" "+x[2],()=>{active=g;board()},g===active?"on":"");
+    b.style.setProperty("--c",x[1]);b.style.color=x[1];return b}));
+  const tabs=el("div",{className:"row wrap"},...Object.keys(CATS).map(k=>btn(k,()=>{cat=k;board()},k===cat?"on":"")));
+  const grid=el("div",{className:"grid"},...CATS[cat].split("|").map(s=>{
+    const k=s.slice(0,s.indexOf(" "));
+    const b=btn(k,()=>{change(active,k,1);history.push([active,k]);board()});
+    b.append(el("span",{textContent:icons[k]}));return b}));
+  const peek=btn("Podržet: zadání",null);
+  const show=()=>peek.textContent=word,hide=()=>peek.textContent="Podržet: zadání";
+  peek.onpointerdown=show;peek.onpointerup=peek.onpointerleave=peek.onpointercancel=hide;
+  const foot=el("footer",{},
+    btn("Zpět",()=>{const h=history.pop();if(h){change(h[0],h[1],-1);board()}}),
+    peek,
+    btn("Konec kola",()=>{if(confirm("Ukončit kolo a odhalit zadání?"))reveal()}));
+  const y=scrollY;
+  app.replaceChildren(el("header",{},tray,groups,tabs),grid,foot);
+  scrollTo(0,y);
+}
+function reveal(){
+  screen(el("p",{className:"mut",textContent:"Zadání bylo"}),el("h1",{textContent:word}),
+    btn("Další kolo, prohodit role",()=>{giver=3-giver;cover()},"big"));
+}
+cover();
+</script>
+</body>
+</html>
