@@ -34,15 +34,16 @@ footer button{flex:1;max-width:220px}
 <main id="app"></main>
 <script>
 const CATS={
-"Lidé":"👤 člověk|👨 muž|👩 žena|🧒 dítě|👴 stáří|👥 skupina|👑 vládce|⚔️ bojovník|🎨 umělec|🔬 vědec|👻 bytost|🐾 zvíře",
-"Místa":"🏠 dům|🏰 hrad|⛪ kostel|🏙️ město|🏡 vesnice|⛰️ hory|🌲 les|💧 voda|🛣️ cesta|🌉 most|🌍 svět|🕳️ pod zemí",
-"Věci":"🍺 pití|🍲 jídlo|📖 kniha|🎬 film|🎵 hudba|⚽ sport|🚗 vozidlo|🔧 nástroj|👕 oblečení|💰 peníze|🌱 rostlina|⚙️ stroj",
-"Vlastnosti":"🔺 velké|🔻 malé|⬆️ nahoře|⬇️ dole|🔥 horké|❄️ studené|👍 dobré|👎 špatné|⏳ staré|✨ nové|🔁 opakuje se|🚫 opak / ne",
+"Lidé":"👤 člověk|👨 muž|👩 žena|🧒 dítě|👴 stáří|👥 skupina|👑 vládce|⚔️ bojovník|🎨 umělec|🔬 vědec|👻 bytost|🐾 zvíře|🐦 pták|👁️ oko",
+"Místa":"🏠 dům|🏰 hrad|⛪ kostel|🏙️ město|🏡 vesnice|⛰️ hory|🌲 les|💧 voda|🛣️ cesta|🌉 most|🌍 svět|🕳️ pod zemí|🏫 škola",
+"Věci":"🍺 pití|🍲 jídlo|📖 kniha|🎬 film|🎵 hudba|⚽ sport|🚗 vozidlo|🔧 nástroj|👕 oblečení|💰 peníze|🌱 rostlina|⚙️ stroj|🎁 dárek",
+"Vlastnosti":"🔺 velké|🔻 malé|⬆️ nahoře|⬇️ dole|🔥 horké|❄️ studené|👍 dobré|👎 špatné|⏳ staré|✨ nové|🔁 opakuje se|🚫 opak / ne|🍬 sladké",
 "Tvary":"⭕ kruh|🟦 hranaté|📐 trojúhelník|⭐ hvězda|🔮 koule|🧻 válec / trubka|🍩 díra uprostřed|🌀 spirála|〰️ vlnité|📏 dlouhé / úzké|🥞 ploché|🍦 špičaté",
 "Děje":"🏃 pohyb|🗣️ mluvení|🤝 spojení|💥 rozbití|🛠️ výroba|😂 smích|😢 smutek|❤️ láska|💀 smrt|🎉 slavnost|🌙 noc / spánek|🪄 kouzlo",
-"Barvy a čas":"🔴 červená|🔵 modrá|🟢 zelená|🟡 žlutá|⚪ bílá|⚫ černá|1️⃣ jeden|🔢 mnoho|📜 minulost|🚀 budoucnost|☀️ léto|⛄ zima"
+"Barvy a čas":"🔴 červená|🔵 modrá|🟢 zelená|🟡 žlutá|⚪ bílá|⚫ černá|1️⃣ jeden|🔢 mnoho|📜 minulost|🚀 budoucnost|☀️ léto|⛄ zima|🌷 jaro|⏰ čas"
 };
-const WORDS=["Krakonoš","Karlštejn","svíčková","Karlův most","trdelník","Jan Žižka","Sněžka","Ferda Mravenec","Krtek","zabíjačka","Pražský orloj","Josef Švejk","golem","Macocha","Jaromír Jágr","pomlázka","Mikuláš","chalupaření","D1","tramvaj","Máchovo jezero","Karel Gott","Václav Havel","Jan Amos Komenský","Rumcajs","Pat a Mat","houbaření","smažený sýr","Vltava","Říp","Praotec Čech","kontaktní čočky","kostka cukru","vodník","Bílá paní","Ještěd","pivní slavnosti","maturitní ples","Silvestr","Ježíšek","Večerníček","sokol","Baťa","Škodovka","Járа Cimrman","defenestrace","Antonín Dvořák","lázně","perník","rybník"].map(w=>w.replace("Járа","Jára"));
+const WORDS=["Krakonoš","Karlštejn","svíčková","Karlův most","trdelník","Jan Žižka","Sněžka","Ferda Mravenec","Krtek","zabíjačka","Pražský orloj","Josef Švejk","golem","Macocha","Jaromír Jágr","pomlázka","Mikuláš","chalupaření","D1","tramvaj","Máchovo jezero","Karel Gott","Václav Havel","Jan Amos Komenský","Rumcajs","Pat a Mat","houbaření","smažený sýr","Vltava","Říp","Praotec Čech","kontaktní čočky","kostka cukru","vodník","Bílá paní","Ještěd","pivní slavnosti","maturitní ples","Silvestr","Ježíšek","Večerníček","sokol (pták)","Baťa","Škodovka","Jára Cimrman","defenestrace","Antonín Dvořák","lázně","perník","rybník",
+"ovocné knedlíky","bramborák","utopenec","chlebíček","štědrovečerní kapr","kofola","becherovka","tatranka","Hurvínek","Maxipes Fík","Křemílek a Vochomůrka","Tři oříšky pro Popelku","Pelíšky","Kolja","S čerty nejsou žerty","Hloupý Honza","Prodaná nevěsta","Karel Čapek","Božena Němcová","Jan Hus","T. G. Masaryk","Emil Zátopek","Věra Čáslavská","Ester Ledecká","Alfons Mucha","Rudolf II.","svatý Václav","kněžna Libuše","Český Krumlov","Petřín","Vyšehrad","Tančící dům","kutnohorská kostnice","Pravčická brána","Adršpašské skály","Šumava","Blaník","robot","metro","lanovka","Velká pardubická","sametová revoluce","masopust","pálení čarodějnic","betlém","hospoda","český lev","české sklo","táborák","bábovka"];
 const G=[["?","#4ccb6a","hlavní"],["!","#ff5d5d","vedlejší 1"],["!","#5aa7ff","vedlejší 2"],["!","#ffd24a","vedlejší 3"],["!","#e9e4f0","vedlejší 4"]];
 const icons={};Object.values(CATS).join("|").split("|").forEach(s=>{const i=s.indexOf(" ");icons[s.slice(0,i)]=s.slice(i+1)});
 let deck=[],word,offer,marks,active,cat,history,giver=1;
