@@ -28,6 +28,13 @@ header{position:sticky;top:0;background:var(--bg);padding-bottom:8px;z-index:2}
 .grid span{display:block;font-size:12px;color:var(--mut)}
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center}
 footer button{flex:1;max-width:220px}
+input{flex:1;min-width:0;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:2px solid var(--mut);border-radius:12px;padding:12px;-webkit-user-select:text;user-select:text}
+form{display:flex;gap:6px;margin-top:14px}
+.clue{text-align:center;min-width:64px;padding:4px}
+.clue i{display:block;font-style:normal;font-size:34px}
+.clue span{font-size:12px;color:var(--mut)}
+#msg{font-size:19px;min-height:1.4em}
+button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -58,7 +65,8 @@ function screen(...kids){app.replaceChildren(el("div",{className:"center"},...ki
 function cover(){
   screen(el("h1",{textContent:"Náznak"}),
     el("p",{textContent:`Telefon dostane hráč ${giver}. Ten druhý se nedívá.`}),
-    btn("Ukázat zadání",()=>{offer=draw(3);pick()},"big"));
+    btn("Ukázat zadání",()=>{offer=draw(3);pick()},"big"),
+    btn("Hlavní nabídka",menu,"big"));
 }
 function pick(){
   screen(el("h2",{textContent:"Vyber si jedno"}),
@@ -108,7 +116,69 @@ function reveal(){
   screen(el("p",{className:"mut",textContent:"Zadání bylo"}),el("h1",{textContent:word}),
     btn("Další kolo, prohodit role",()=>{giver=3-giver;cover()},"big"));
 }
-cover();
+const CLUES={"Krakonoš":"👻 👨|⛰️|👴|👍","Karlštejn":"🏰|👑 ⏳|💰","svíčková":"🍲|🐾|⚪ 🔴|⭕","Karlův most":"🌉|⏳ 🏙️|👑|💧","trdelník":"🍲|🧻 🍩|🔥 🌀|🏙️ 🔢","Jan Žižka":"⚔️|👨 📜|👁️ 1️⃣","Sněžka":"⛰️|🔺 ⬆️|⛄|1️⃣","Ferda Mravenec":"🐾 🔻|📖|🔴|🔧","Krtek":"🐾|🕳️|🎬|⚫ 🧒","zabíjačka":"💀|🐾|🍲|🎉 🏡","Pražský orloj":"⏰|⚙️|⏳ 🏙️|💀","Josef Švejk":"⚔️|😂|🍺|📖","golem":"👻|🛠️|🪄|🔺","Macocha":"🍩|🕳️|⛰️|🔺","Jaromír Jágr":"👨 ⚽|❄️|👴|👍","pomlázka":"🔧|📏|🌱|🌷|👨 👩","Mikuláš":"👨 👴|🧒 🎁|👍 👎|⛄","chalupaření":"🏠|🏡|☀️|🔧","D1":"🛣️|📏|💥|🔁","tramvaj":"🚗|🏙️|📏|🔴","Máchovo jezero":"💧|📖|❤️|☀️","Karel Gott":"👨 🎵|🐦|🟡|👴","Václav Havel":"👑|📖|📜|❤️","Jan Amos Komenský":"👨 👴|🏫|🧒 📖|📜","Rumcajs":"👨|🌲|🎬|⚔️ 🧒","Pat a Mat":"👥|🔧|💥|😂","houbaření":"🌲|🏃|🍲|🌱","smažený sýr":"🍲|🟡|🔥|🟦","Vltava":"💧|📏|🏙️|🎵","Říp":"⛰️|🔻 ⭕|📜|1️⃣","Praotec Čech":"👨 👴|⛰️|📜|👥","kontaktní čočky":"👁️|🔻 ⭕|💧","kostka cukru":"🍬|🟦|⚪|🔻","vodník":"👻|💧|🟢|👨","Bílá paní":"👻|👩|⚪|🏰","Ještěd":"⛰️|🍦|⚙️|⬆️","pivní slavnosti":"🎉|🍺|🔢|😂","maturitní ples":"🎉|🏫|🏃 🎵|👕","Silvestr":"🎉|🌙|✨|⛄","Ježíšek":"🧒|🎁|⛄|🪄","Večerníček":"🎬|🧒|🌙|🔁","sokol (pták)":"🐦|⬆️|🏃","Baťa":"🛠️|👕|⬇️|📜","Škodovka":"🚗|🛠️|🏙️|💰","Jára Cimrman":"👨 🔬|🚫|😂|🎨","defenestrace":"🏃|⬆️ ⬇️|👤|🏰","Antonín Dvořák":"👨 🎵|📜|🌍 ✨|💧","lázně":"💧|🔥|👴|🏠","perník":"🍬 🍲|🏠|🪄|⛄","rybník":"💧|⭕|🐾|🏡","ovocné knedlíky":"🍲|🔮|🍬|🔥|☀️","bramborák":"🍲|🌱 🕳️|🥞|🔥","utopenec":"🍲|💧|💀|🍺","chlebíček":"🍲|🔻 🥞|🎉|🔢","štědrovečerní kapr":"🐾|💧|🍲|⛄ 🎁","kofola":"🍺|⚫|🍬|📜|☀️","becherovka":"🍺|💧 🔥|🟢|👴","tatranka":"🍬 🍲|⛰️|🥞|🟦","Hurvínek":"🧒|🔻|😂|🎬","Maxipes Fík":"🐾|🔺|🗣️|🎬|🧒","Křemílek a Vochomůrka":"👥|🔻|🌲|🎬 🧒","Tři oříšky pro Popelku":"🎬|👩|⛄|🪄|❤️","Pelíšky":"🎬|🏠|⛄ 🎉|📜|😂","Kolja":"🎬|🧒|👨 👴|🎵","S čerty nejsou žerty":"🎬|👻 ⚫|👎|😂","Hloupý Honza":"👨|🔬 🚫|🛣️|🍲|👍","Prodaná nevěsta":"🎵|👩|💰|❤️","Karel Čapek":"👨 📖|⚙️ 👤|🐾|📜","Božena Němcová":"👩|📖|👴 👩|💰","Jan Hus":"⛪|💀|🔥|👨|📜","T. G. Masaryk":"👑|1️⃣|👴|📜|💰","Emil Zátopek":"⚽|🏃|👨|📜|📏","Věra Čáslavská":"👩|⚽|🏃 🌀|📜","Ester Ledecká":"⚽|👩|⛄ ⛰️|👍|✨","Alfons Mucha":"🎨|👩|🌱|📜","Rudolf II.":"👑|🪄|🎨 🔬|🏰|📜","svatý Václav":"👑|🐾|⚔️|⛪|💀","kněžna Libuše":"👩 👑|🚀|🗣️|🏙️","Český Krumlov":"🏙️|🏰|💧 🌀|⏳","Petřín":"⛰️ 🔻|🏙️|⚙️ 🍦|❤️|🌷","Vyšehrad":"🏰|🏙️|💧|📜|💀","Tančící dům":"🏠|🏃|〰️|🏙️","kutnohorská kostnice":"⛪|💀|🔢|👤","Pravčická brána":"🌉|⛰️|🌲|🔺|🍩","Adršpašské skály":"⛰️|🌲|📏|🔢","Šumava":"🌲|⛰️|🔺|💧|🟢","Blaník":"⛰️|⚔️ 🔢|🌙|🚀","robot":"⚙️|👤|📖|🚀","metro":"🚗|🕳️|🏙️|📏","lanovka":"🚗|⬆️|⛰️|📏","Velká pardubická":"⚽|🐾|🏃|🏙️|💥","sametová revoluce":"👥 🔢|👑 🚫|🏙️|👍|📜","masopust":"🎉|👕|🏡|🍲|⛄","pálení čarodějnic":"🔥|👩 🪄|🌙|🌷","betlém":"🧒|🐾|⛄|🏠|⭐","hospoda":"🏠|🍺|👥|🗣️","český lev":"🐾|👑|⚪ 🔴|📜","české sklo":"🛠️|🎨|💥|💧 ⏳","táborák":"🔥|🌲|🌙|🎵|👥","bábovka":"🍲 🍬|🍩|⭕|〰️"};
+const ALIASES={"T. G. Masaryk":"masaryk,tgm,tomas masaryk,tomas garrigue masaryk","Jan Amos Komenský":"komensky","Jan Žižka":"zizka","Josef Švejk":"svejk","Jaromír Jágr":"jagr","Karel Gott":"gott","Václav Havel":"havel","Karel Čapek":"capek","Božena Němcová":"nemcova","Jan Hus":"hus,mistr jan hus","Emil Zátopek":"zatopek","Věra Čáslavská":"caslavska","Ester Ledecká":"ledecka","Alfons Mucha":"mucha","Antonín Dvořák":"dvorak","Jára Cimrman":"cimrman","Rudolf II.":"rudolf,rudolf druhy,rudolf 2","svatý Václav":"sv vaclav,knize vaclav","kněžna Libuše":"libuse","Praotec Čech":"praotec,cech","sokol (pták)":"sokol","Pražský orloj":"orloj,staromestsky orloj","kutnohorská kostnice":"kostnice,kostnice sedlec","Adršpašské skály":"adrspach","Velká pardubická":"pardubicka","sametová revoluce":"sametova","pálení čarodějnic":"carodejnice","štědrovečerní kapr":"kapr,vanocni kapr","smažený sýr":"smazak","Křemílek a Vochomůrka":"kremilek","Tři oříšky pro Popelku":"tri orisky,popelka,3 orisky","Hloupý Honza":"honza","Český Krumlov":"krumlov","Máchovo jezero":"machac","Ferda Mravenec":"ferda","český lev":"lev","české sklo":"sklo,kristal,cesky kristal","pivní slavnosti":"pivni slavnost,pivni festival","maturitní ples":"maturak","kontaktní čočky":"cocky","ovocné knedlíky":"svestkove knedliky,merunkove knedliky,jahodove knedliky","Maxipes Fík":"fik,maxipes","Škodovka":"skoda","tramvaj":"salina","D1":"dalnice d1","Petřín":"petrinska rozhledna","houbaření":"houby,sbirani hub","chalupaření":"chalupa","chlebíček":"chlebicky,oblozene chlebicky","bramborák":"bramboraky","utopenec":"utopenci","tatranka":"tatranky","perník":"perniky"};
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9]+/g," ").trim();
+function dist(a,b){
+  let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}
+  return p[b.length];
+}
+function judge(guess,answer){
+  const g=norm(guess),all=[answer,...(ALIASES[answer]||"").split(",")].map(norm).filter(Boolean);
+  if(all.some(a=>g===a||dist(g,a)<=(a.length>=11?2:a.length>=6?1:0)))return "yes";
+  const skip=["cesky","ceske","ceska"],parts=norm(answer).split(" ").filter(x=>x.length>2&&!skip.includes(x));
+  return g.split(" ").some(x=>parts.includes(x))?"near":"no";
+}
+let soloDeck=[],solo;
+function soloNext(){
+  if(!soloDeck.length){soloDeck=[...WORDS];for(let i=soloDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[soloDeck[i],soloDeck[j]]=[soloDeck[j],soloDeck[i]]}}
+  const word=soloDeck.pop();
+  solo={word,groups:CLUES[word].split("|").map(x=>x.split(" ")),shown:1};
+  soloScreen();
+}
+function clueRow(keys,g){
+  const row=el("div",{className:"grp"},el("b",{textContent:G[g][0]}));
+  row.style.setProperty("--c",G[g][1]);
+  row.append(...keys.map(k=>el("div",{className:"clue"},el("i",{textContent:k}),el("span",{textContent:icons[k]}))));
+  return row;
+}
+function soloScreen(){
+  const clues=el("div"),msg=el("p",{id:"msg"}),tries=el("p",{className:"mut"}),actions=el("div");
+  const input=el("input",{id:"guess",placeholder:"Co to je?",autocomplete:"off",enterKeyHint:"go"});
+  const form=el("form",{},input,el("button",{textContent:"Hádat",type:"submit"}));
+  const more=btn("",()=>{solo.shown++;show()},"big");
+  function show(){
+    clues.replaceChildren(...solo.groups.slice(0,solo.shown).map(clueRow));
+    const left=solo.groups.length-solo.shown;
+    more.textContent=left?`Další indicie (zbývá ${left})`:"Víc indicií není";
+    more.disabled=!left;
+  }
+  function end(text){
+    solo.shown=solo.groups.length;show();
+    msg.textContent=text;form.remove();more.remove();
+    actions.replaceChildren(btn("Další slovo",soloNext,"big"),btn("Hlavní nabídka",menu,"big"));
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const g=input.value.trim();if(!norm(g))return;
+    const r=judge(g,solo.word);
+    if(r==="yes"){input.blur();end(`Ano, je to ${solo.word}.`);return}
+    msg.textContent=r==="near"?"Něco z toho sedí. Upřesni to.":"To není ono.";
+    tries.textContent+=(tries.textContent?", ":"Tipy: ")+g;
+    input.value="";input.focus();
+  };
+  actions.append(more,btn("Vzdávám",()=>end(`Bylo to: ${solo.word}.`),"big"),btn("Hlavní nabídka",menu,"big"));
+  show();
+  app.replaceChildren(el("p",{className:"mut",textContent:"? říká, co to je. ! přidává podrobnosti."}),clues,form,msg,tries,actions);
+  scrollTo(0,0);
+}
+function menu(){
+  screen(el("h1",{textContent:"Náznak"}),
+    btn("Dva hráči",()=>cover(),"big"),
+    btn("Jeden hráč",soloNext,"big"));
+}
+menu();
 </script>
 </body>
 </html>
